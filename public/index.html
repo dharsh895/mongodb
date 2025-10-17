@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Management App</title>
+   
+</head>
+<body>
+  <h1>User Management</h1>
+
+  <form id="userForm">
+    <input type="text" id="name" placeholder="Enter name" required />
+    <input type="email" id="email" placeholder="Enter email" required />
+    <button type="submit">Add User</button>
+  </form>
+
+  <h3>All Users:</h3>
+  <ul id="userList"></ul>
+
+  <script>
+    const form = document.getElementById('userForm');
+    const userList = document.getElementById('userList');
+
+    // Fetch and display users
+    async function loadUsers() {
+      const res = await fetch('/api/users');
+      const users = await res.json();
+      userList.innerHTML = '';
+      users.forEach(u => {
+        const li = document.createElement('li');
+        li.textContent = `${u.name} - ${u.email}`;
+        userList.appendChild(li);
+      });
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('name').value;
+      const email = document.getElementById('email').value;
+
+      await fetch('/api/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email })
+      });
+
+      form.reset();
+      loadUsers();
+    });
+
+    // Load users on page load
+    loadUsers();
+  </script>
+</body>
+</html>
